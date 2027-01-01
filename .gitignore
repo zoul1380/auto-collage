@@ -1,0 +1,16 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+public/vendor/
+*-preview.png
+*.local
+.spannercg/
+spannercg.json
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
