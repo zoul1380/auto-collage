@@ -22,7 +22,8 @@ Open http://127.0.0.1:5173. The install hook prepares the self-hosted HEIC decod
   - **New styles** includes Honeycomb, Hearts, Orbit, Bento, Slant, Waves, Petals, Diamonds, Gallery, Journal, Tickets, and Quilt.
   - **Themes** includes Birthday, Garden, Seaside, Sakura, Autumn, Snowfall, Midnight, Art Deco, Neon, Air Mail, Comic, and Vinyl.
   - **Highlights** includes Cover, Folio, Cinema, Corner, Arcade, Halo, Bloom, Dunes, Slice, Keepsake, Horizon, and Inset. The first photo starts in the largest frame. Star any thumbnail to feature it across all 12 layouts without reordering the tray.
-- Change paper color, canvas shape, spacing, and style-specific decorations.
+- Choose one of six paper colors or open the rainbow swatch for a custom color. Drag in the picker or enter a three- or six-digit hex code. Apply saves the preview as one undo step. Cancel or Escape restores the previous color.
+- Change canvas shape, spacing, and style-specific decorations.
 - Select a thumbnail to adjust fit/fill and horizontal or vertical crop focus.
 - Drag thumbnails to reorder, or use the grip on touch screens. Keyboard-accessible arrow buttons remain available.
 - Reordering uses a floating photo preview, animated insertion space, continuous edge scrolling, and a short drop animation. Small pointer movements stay clicks; Escape cancels. Reduced-motion preferences are respected.

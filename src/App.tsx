@@ -2,7 +2,6 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
   ArrowDownToLine,
-  Check,
   Proportions,
   RotateCcw,
   Scan,
@@ -26,16 +25,10 @@ import PhotoTray from './PhotoTray';
 import CropOverlay from './CropOverlay';
 import ZoomControl from './ZoomControl';
 import StylePicker from './StylePicker';
+import PaperColor from './PaperColor';
+import { contrastInk } from './styles/shared';
 import { getStyle } from './styles/registry';
 
-const papers = [
-  { color: '#f2e9d8', name: 'Oat paper' },
-  { color: '#e4e9de', name: 'Sage paper' },
-  { color: '#eeded6', name: 'Rose paper' },
-  { color: '#dfe7eb', name: 'Blue paper' },
-  { color: '#faf9f6', name: 'White paper' },
-  { color: '#303c37', name: 'Forest paper' },
-];
 export default function App() {
   const [history, dispatch] = useReducer(historyReducer, {
     past: [],
@@ -357,26 +350,19 @@ export default function App() {
               </div>
             </div>
             <div className="canvas-settings" role="group" aria-label="Canvas settings">
-              <div className="paper-control" role="group" aria-label="Paper color">
-                <span>Paper color</span>
-                <div className="swatches">
-                  {papers.map((paper) => (
-                    <button
-                      key={paper.color}
-                      title={paper.name}
-                      aria-label={paper.name}
-                      aria-pressed={editor.settings.background === paper.color}
-                      style={{ background: paper.color }}
-                      className={editor.settings.background === paper.color ? 'active' : ''}
-                      onClick={() => update({ background: paper.color })}
-                    >
-                      {editor.settings.background === paper.color && (
-                        <Check size={14} color={paper.color === '#303c37' ? '#fff' : '#3d4c43'} />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <PaperColor
+                color={editor.settings.background}
+                disabled={busy}
+                onPreview={(background) =>
+                  setDraft(
+                    background ? { ...editor, settings: { ...editor.settings, background } } : null,
+                  )
+                }
+                onChange={(background) => {
+                  if (background === history.present.settings.background) setDraft(null);
+                  else update({ background });
+                }}
+              />
               <div className="spacing-control">
                 <label className="control-label" htmlFor="spacing">
                   Spacing <span aria-hidden="true">{editor.settings.spacing}</span>
@@ -428,7 +414,13 @@ export default function App() {
                   />
                 )}
                 {!ordered.length && (
-                  <div className="empty-canvas">
+                  <div
+                    className="empty-canvas"
+                    style={{
+                      backgroundColor: editor.settings.background,
+                      color: contrastInk(editor.settings.background),
+                    }}
+                  >
                     <div className="sample-stack">
                       <div className="sample-card card-back">
                         <div className="sample-landscape mountains" />

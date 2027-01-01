@@ -37,6 +37,26 @@ for (const { name: style, collection } of collageStyles) {
       'aria-pressed',
       'true',
     );
+    if (collection === 'Highlights') {
+      for (const paper of ['Forest paper', 'Blue paper']) {
+        const swatch = page.getByRole('button', { name: paper, exact: true });
+        await swatch.click();
+        const color = await swatch.evaluate((button) => getComputedStyle(button).backgroundColor);
+        // Sample the exposed top margin. Allow individual dots, lines and paper grain.
+        await expect
+          .poll(() =>
+            page.locator('canvas').evaluate((canvas: HTMLCanvasElement, expected) => {
+              const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, 1).data;
+              let matches = 0;
+              for (let i = 0; i < pixels.length; i += 4) {
+                if (`rgb(${pixels[i]}, ${pixels[i + 1]}, ${pixels[i + 2]})` === expected) matches++;
+              }
+              return matches / canvas.width;
+            }, color),
+          )
+          .toBeGreaterThan(0.5);
+      }
+    }
     await expect
       .poll(() =>
         page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()),

@@ -93,15 +93,20 @@ export const neon: CollageStyle = {
     ctx.fill(new Path2D(bevel.path(width, height)));
   },
   drawBackground(ctx, scene) {
-    tint(ctx, scene, '#150e30ee');
+    tint(
+      ctx,
+      scene,
+      '#150e30ee',
+      scene.settings.decorations
+        ? [
+            [0, '#2d166f88'],
+            [0.82, '#de3180bb'],
+            [0.83, '#47196499'],
+            [1, '#16183866'],
+          ]
+        : undefined,
+    );
     if (!scene.settings.decorations) return;
-    const sky = ctx.createLinearGradient(0, 0, 0, 100);
-    sky.addColorStop(0, '#2d166f88');
-    sky.addColorStop(0.82, '#de3180bb');
-    sky.addColorStop(0.83, '#47196499');
-    sky.addColorStop(1, '#16183866');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 100, 100);
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(50, 12, 10 / scene.settings.ratio, 10, 0, 0, 2 * Math.PI);

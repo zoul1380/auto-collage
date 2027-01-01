@@ -1,7 +1,8 @@
 import { arches, ellipse, shapedFrame } from '../curved';
 import { petals } from '../cutouts';
 import { waves } from '../bands';
-import { scatter, tint } from '../themes/shared';
+import { contrastInk } from '../shared';
+import { scatter, scaleArtwork } from '../themes/shared';
 import { box, group, highlight } from './shared';
 
 export const arcade = highlight(
@@ -11,13 +12,13 @@ export const arcade = highlight(
     decorationLabel: 'Sun and brass trim',
     ...shapedFrame(arches.shape!, '#ba8443', 0.035),
     drawBackground(ctx, scene) {
-      tint(ctx, scene, '#d08e6b88');
       if (!scene.settings.decorations) return;
+      scaleArtwork(ctx, scene);
       ctx.fillStyle = '#f9d28d';
       ctx.beginPath();
       ctx.arc(50, 54, 51, Math.PI, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#fff1d5';
+      ctx.strokeStyle = contrastInk(scene.settings.background, '#b3764299', '#fff1d5');
       ctx.lineWidth = 0.38;
       for (const r of [47, 49, 53, 55]) {
         ctx.beginPath();
@@ -49,9 +50,9 @@ export const halo = highlight(
     decorationLabel: 'Pearls and gold',
     ...shapedFrame(ellipse, '#b38741', 0.038),
     drawBackground(ctx, scene) {
-      tint(ctx, scene, '#143c3be8');
       if (!scene.settings.decorations) return;
-      ctx.fillStyle = '#ffdfa4';
+      scaleArtwork(ctx, scene);
+      ctx.fillStyle = contrastInk(scene.settings.background, '#a3752e', '#ffdfa4');
       for (const r of [36, 39, 42])
         for (let i = 0; i < 132; i++) {
           const angle = (i * Math.PI) / 66;
@@ -98,15 +99,16 @@ export const bloom = highlight(
     decorationLabel: 'Wildflowers',
     ...shapedFrame(petals.shape!, '#c57166', 0.045),
     drawBackground(ctx, scene) {
-      tint(ctx, scene, '#efc0b68f');
       if (!scene.settings.decorations) return;
+      scaleArtwork(ctx, scene);
+      const petal = contrastInk(scene.settings.background, '#edb2a9', '#fffaf2');
       scatter(ctx, 17, 90, (i) => {
         if (i % 2) {
           ctx.fillStyle = '#799179';
           ctx.fill(new Path2D('M-2 0 Q0 -2 2 0 Q0 2 -2 0'));
           return;
         }
-        ctx.fillStyle = i % 4 ? '#fffaf2' : '#da8074';
+        ctx.fillStyle = i % 4 ? petal : '#da8074';
         for (let j = 0; j < 5; j++) {
           ctx.rotate((Math.PI * 2) / 5);
           ctx.beginPath();
@@ -144,9 +146,9 @@ export const dunes = highlight(
     decorationLabel: 'Tidal lines',
     ...shapedFrame(waves.shape!, '#50838c', 0.03),
     drawBackground(ctx, scene) {
-      tint(ctx, scene, '#79b6bae0');
       if (!scene.settings.decorations) return;
-      ctx.strokeStyle = '#fff9e899';
+      scaleArtwork(ctx, scene);
+      ctx.strokeStyle = contrastInk(scene.settings.background, '#50838c80', '#fff9e899');
       ctx.lineWidth = 0.36;
       for (let y = -10; y < 116; y += 2.6) {
         ctx.beginPath();

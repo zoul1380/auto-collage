@@ -118,13 +118,13 @@ export function paperTexture(ctx: DrawingContext, scene: SceneContext) {
       Math.max(1, scene.edge / 1500),
     );
 }
-export function contrastInk(background: string) {
+export function contrastInk(background: string, dark = '#27382f', light = '#fcf8ed') {
   const hex = background.replace('#', '');
   const brightness =
     0.2126 * parseInt(hex.slice(0, 2), 16) +
     0.7152 * parseInt(hex.slice(2, 4), 16) +
     0.0722 * parseInt(hex.slice(4, 6), 16);
-  return brightness > 140 ? '#27382f' : '#fcf8ed';
+  return brightness > 140 ? dark : light;
 }
 export function flatFrame(ctx: DrawingContext, frame: FrameContext, color = '#fffdf7') {
   ctx.fillStyle = color;

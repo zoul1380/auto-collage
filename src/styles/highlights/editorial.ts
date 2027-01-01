@@ -1,5 +1,5 @@
 import { contrastInk, flatFrame, metrics, paperFrame, paperTexture } from '../shared';
-import { tint } from '../themes/shared';
+import { scaleArtwork } from '../themes/shared';
 import { box, group, highlight } from './shared';
 
 export const cover = highlight(
@@ -44,8 +44,8 @@ export const folio = highlight(
     frame: (w, h) => metrics(w, h, 0.035),
     drawFrame: paperFrame,
     drawBackground(ctx, scene) {
-      tint(ctx, scene, '#b09b7250');
       if (!scene.settings.decorations || scene.tiles.length < 2) return;
+      scaleArtwork(ctx, scene);
       const fold = 63;
       const shade = ctx.createLinearGradient(fold - 3, 0, fold + 3, 0);
       shade.addColorStop(0, '#35250800');
@@ -81,9 +81,9 @@ export const cinema = highlight(
     frame: (w, h) => metrics(w, h, 0.012),
     drawFrame: (ctx, frame) => flatFrame(ctx, frame, '#1a191b'),
     drawBackground(ctx, scene) {
-      tint(ctx, scene, '#12111aef');
       if (!scene.settings.decorations) return;
-      ctx.fillStyle = '#f0d8ab';
+      scaleArtwork(ctx, scene);
+      ctx.fillStyle = contrastInk(scene.settings.background, '#272535', '#f0d8ab');
       for (const y of [1.1, 97.3])
         for (let i = 0; i < 26; i++) {
           ctx.beginPath();

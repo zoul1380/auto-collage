@@ -1,4 +1,5 @@
 import { random } from '../shared';
+import { isCustomPaper } from '../../papers';
 import type { CollageStyle, DrawingContext, SceneContext } from '../types';
 
 // Reserve illustrated margins and let the layout compose for the remaining aspect ratio.
@@ -22,11 +23,28 @@ export function insetLayout(
   };
 }
 
-// Draw background illustrations in a 100 × 100 view over the chosen paper.
-export function tint(ctx: DrawingContext, scene: SceneContext, color: string) {
+// Draw in a 100 × 100 view without repainting the paper underneath.
+export function scaleArtwork(ctx: DrawingContext, scene: SceneContext) {
   ctx.scale(scene.width / 100, scene.height / 100);
+}
+
+export function tint(
+  ctx: DrawingContext,
+  scene: SceneContext,
+  color: string,
+  skyStops?: [number, string][],
+) {
+  scaleArtwork(ctx, scene);
+  // Custom colors replace the theme's paper treatment. Keep its illustrations.
+  if (isCustomPaper(scene.settings.background)) return;
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 100, 100);
+  if (skyStops) {
+    const sky = ctx.createLinearGradient(0, 0, 0, 100);
+    for (const [offset, shade] of skyStops) sky.addColorStop(offset, shade);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 100, 100);
+  }
 }
 
 export function scatter(

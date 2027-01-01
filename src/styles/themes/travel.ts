@@ -42,14 +42,19 @@ export const seaside: CollageStyle = {
     }
   },
   drawBackground(ctx, scene) {
-    tint(ctx, scene, '#b9e4eb77');
+    tint(
+      ctx,
+      scene,
+      '#b9e4eb77',
+      scene.settings.decorations
+        ? [
+            [0, '#61c4e058'],
+            [0.64, '#fff8da55'],
+            [1, '#ebb47166'],
+          ]
+        : undefined,
+    );
     if (!scene.settings.decorations) return;
-    const sky = ctx.createLinearGradient(0, 0, 0, 100);
-    sky.addColorStop(0, '#61c4e058');
-    sky.addColorStop(0.64, '#fff8da55');
-    sky.addColorStop(1, '#ebb47166');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 100, 100);
     ctx.fillStyle = '#efa551';
     ctx.beginPath();
     ctx.ellipse(81, 7, 4.6 / scene.settings.ratio, 4.6, 0, 0, 2 * Math.PI);

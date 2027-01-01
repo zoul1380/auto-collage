@@ -148,12 +148,10 @@ export const midnight: CollageStyle = {
     0.04,
   ),
   drawBackground(ctx, scene) {
-    tint(ctx, scene, '#0d1737f0');
-    const sky = ctx.createLinearGradient(0, 0, 0, 100);
-    sky.addColorStop(0, '#0e163b99');
-    sky.addColorStop(1, '#78569088');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 100, 100);
+    tint(ctx, scene, '#0d1737f0', [
+      [0, '#0e163b99'],
+      [1, '#78569088'],
+    ]);
     if (!scene.settings.decorations) return;
     ctx.fillStyle = '#ffdf9f';
     const spark = new Path2D('M0 -1.2 Q0 0 .9 0 Q0 0 0 1.2 Q0 0 -.9 0 Q0 0 0 -1.2');

@@ -26,6 +26,54 @@ async function prepare(page: Page) {
   return image;
 }
 
+test('custom paper previews, cancels and applies as one undo step', async ({ page }) => {
+  await prepare(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const picker = button('Custom paper color');
+  const hex = page.getByRole('textbox', { name: 'Hex' });
+  const background = () =>
+    page
+      .locator('canvas')
+      .evaluate((canvas: HTMLCanvasElement) =>
+        Array.from(canvas.getContext('2d')!.getImageData(1, 1, 1, 1).data.slice(0, 3)),
+      );
+  await button('Themes').click();
+  await button('Midnight').click();
+  await picker.click();
+  // Dragging beyond the picker should reach the edge color, not dismiss the dialog.
+  const area = (await page.locator('.react-colorful__saturation').boundingBox())!;
+  await page.mouse.move(area.x + 10, area.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width + 65, area.y + 31, { steps: 6 });
+  await page.mouse.up();
+  await expect(hex).toBeVisible();
+  await page.mouse.click(4, 4);
+  await expect(hex).toBeHidden();
+  await picker.click();
+  await hex.fill('xyz');
+  await expect(button('Apply')).toBeDisabled();
+  await hex.fill('#3e8');
+  await expect.poll(background).toEqual([51, 238, 136]);
+  await page.keyboard.press('Escape');
+  await expect(button('Oat paper')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(background).not.toEqual([51, 238, 136]);
+  await picker.click();
+  await hex.fill('5599BB');
+  await hex.fill('#193c45');
+  await button('Apply').click();
+  await expect(picker).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(background).toEqual([25, 60, 69]);
+  await button('Undo').click();
+  await expect(button('Oat paper')).toHaveAttribute('aria-pressed', 'true');
+  await button('Redo').click();
+  await expect.poll(background).toEqual([25, 60, 69]);
+  await picker.click();
+  await expect(hex).toHaveValue('#193c45');
+  await button('Cancel').click();
+  await button('Sage paper').click();
+  await expect(picker).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('starring a highlight keeps tray order, follows the layout and supports undo', async ({
   page,
 }) => {

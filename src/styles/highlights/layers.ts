@@ -1,7 +1,7 @@
 import { shapedFrame } from '../curved';
 import { slant } from '../bands';
-import { metrics, paperFrame, paperTexture, tape } from '../shared';
-import { tint } from '../themes/shared';
+import { contrastInk, metrics, paperFrame, paperTexture, tape } from '../shared';
+import { scaleArtwork } from '../themes/shared';
 import { box, group, highlight } from './shared';
 
 export const slice = highlight(
@@ -11,8 +11,8 @@ export const slice = highlight(
     decorationLabel: 'Speed lines',
     ...shapedFrame(slant.shape!, '#283854', 0.024),
     drawBackground(ctx, scene) {
-      tint(ctx, scene, '#26324bec');
       if (!scene.settings.decorations) return;
+      scaleArtwork(ctx, scene);
       for (const x of [10, 13, 29, 34, 39, 41, 86, 91, 94, 110]) {
         ctx.strokeStyle = x % 2 ? '#ef7951' : '#e3ad54';
         ctx.lineWidth = x % 3 ? 0.6 : 2;
@@ -47,8 +47,8 @@ export const keepsake = highlight(
     drawBackground(ctx, scene) {
       paperTexture(ctx, scene);
       if (!scene.settings.decorations) return;
-      tint(ctx, scene, '#b4bf8e38');
-      ctx.fillStyle = '#86734940';
+      scaleArtwork(ctx, scene);
+      ctx.fillStyle = contrastInk(scene.settings.background, '#86734940', '#f6e3b750');
       for (let x = 0; x < 100; x += 2)
         for (let y = 0; y < 100; y += 2) ctx.fillRect(x, y, 0.22, 0.22);
     },
