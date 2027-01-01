@@ -3,6 +3,20 @@ import { cropRect, defaults, placements } from './collage';
 import { historyReducer } from './history';
 import { collageStyles } from './styles/registry';
 describe('layout geometry', () => {
+  for (const style of collageStyles.filter((style) => style.collection === 'Highlights')) {
+    it(`${style.name} keeps the highlight at least 50% larger than each supporting photo`, () => {
+      for (const ratio of [0.8, 1, 1.5]) {
+        for (const spacing of [4, 18, 50]) {
+          for (let count = 2; count <= 30; count++) {
+            const [main, ...others] = style.layout(count, { ...defaults, ratio, spacing }, []);
+            expect(others).toHaveLength(count - 1);
+            const largest = Math.max(...others.map((t) => t.w * t.h));
+            expect(main.w * main.h).toBeGreaterThanOrEqual(largest * 1.5);
+          }
+        }
+      }
+    });
+  }
   for (const { id: layout } of collageStyles)
     for (const ratio of [0.8, 1, 1.5])
       for (const count of [1, 2, 3, 7, 30]) {

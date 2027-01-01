@@ -1,10 +1,12 @@
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, GripVertical, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, GripVertical, Star, X } from 'lucide-react';
 import type { Photo } from './collage';
 import { usePhotoReorder } from './usePhotoReorder';
 
 interface Props {
   photos: Photo[];
+  highlightId: string | undefined;
+  onHighlight: (id: string) => void;
   selected: string | null;
   disabled: boolean;
   onSelect: (id: string) => void;
@@ -14,6 +16,8 @@ interface Props {
 }
 export default function PhotoTray({
   photos,
+  highlightId,
+  onHighlight,
   selected,
   disabled,
   onSelect,
@@ -56,6 +60,20 @@ export default function PhotoTray({
               <img src={photo.url} alt={photo.name} draggable={false} />
               <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             </button>
+            {highlightId && (
+              <button
+                className="highlight-photo"
+                disabled={disabled}
+                aria-label={`Highlight ${photo.name}, photo ${index + 1}`}
+                aria-pressed={photo.id === highlightId}
+                title={photo.id === highlightId ? 'Highlighted photo' : 'Make this the highlight'}
+                onClick={() =>
+                  photo.id === highlightId ? onSelect(photo.id) : onHighlight(photo.id)
+                }
+              >
+                <Star size={16} fill={photo.id === highlightId ? 'currentColor' : 'none'} />
+              </button>
+            )}
             <button
               className="reorder-handle"
               disabled={disabled}
@@ -100,7 +118,11 @@ export default function PhotoTray({
       </div>
       {!!photos.length && (
         <p className="tray-hint">
-          {source ? `Release to place · Esc to cancel` : 'Drag photos or their grip to reorder.'}
+          {source
+            ? 'Release to place · Esc to cancel'
+            : highlightId
+              ? 'Star a photo to highlight it. Drag to reorder.'
+              : 'Drag photos or their grip to reorder.'}
         </p>
       )}
       {lifted &&

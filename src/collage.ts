@@ -1,5 +1,5 @@
 import type { Settings, Crop, Editor, Photo, Layout } from './model';
-import { getStyle } from './styles/registry';
+import { collectionFor, getStyle } from './styles/registry';
 export type { Settings, Crop, Editor, Photo, Layout, Tile } from './model';
 export { random } from './styles/shared';
 export const defaults: Settings = {
@@ -57,14 +57,28 @@ export function reorderPhotos(ids: string[], source: string, target: string): st
   return next;
 }
 
+export function highlightedPhoto({ settings, ids, highlightId }: Editor) {
+  if (collectionFor(settings.layout) !== 'Highlights') return undefined;
+  return highlightId && ids.includes(highlightId) ? highlightId : ids[0];
+}
+
+// Highlight layouts reserve the first frame. Keep the tray order and crop IDs intact.
+export function framePhotos(photos: Photo[], editor: Editor) {
+  const id = highlightedPhoto(editor);
+  if (!id || photos[0]?.id === id) return photos;
+  const highlight = photos.find((photo) => photo.id === id);
+  return highlight ? [highlight, ...photos.filter((photo) => photo.id !== id)] : photos;
+}
+
 /** All styles use the same image transform, clipping, zoom, and export pipeline. */
 export function render(
   canvas: HTMLCanvasElement | OffscreenCanvas,
-  photos: Photo[],
+  ordered: Photo[],
   editor: Editor,
   images: Map<string, CanvasImageSource>,
   edge: number,
 ) {
+  const photos = framePhotos(ordered, editor);
   const { settings } = editor,
     style = getStyle(settings.layout);
   canvas.width = Math.round(settings.ratio >= 1 ? edge : edge * settings.ratio);

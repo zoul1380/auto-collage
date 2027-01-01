@@ -16,7 +16,7 @@ import {
   Sparkles,
   Undo2,
 } from 'lucide-react';
-import { defaults, render, reorderPhotos } from './collage';
+import { defaults, highlightedPhoto, render, reorderPhotos } from './collage';
 import type { Editor, Photo, Settings } from './collage';
 import { historyReducer } from './history';
 import { importPhoto } from './import';
@@ -274,6 +274,11 @@ export default function App() {
             )}
             <PhotoTray
               photos={ordered}
+              highlightId={highlightedPhoto(editor)}
+              onHighlight={(id) => {
+                setEditor({ ...editor, highlightId: id });
+                setSelected(id);
+              }}
               selected={selected}
               disabled={busy || exporting}
               onSelect={setSelected}

@@ -22,6 +22,9 @@ import { sakura, autumn, snowfall } from './themes/seasons';
 import { seaside, airMail } from './themes/travel';
 import { deco, neon } from './themes/lights';
 import { comic, vinyl } from './themes/pop';
+import { cover, folio, cinema, corner } from './highlights/editorial';
+import { arcade, halo, bloom, dunes } from './highlights/shapes';
+import { slice, keepsake, horizon, inset } from './highlights/layers';
 
 /** Add a module here to expose it automatically in the picker and shared renderer. */
 const originals = {
@@ -66,9 +69,28 @@ const themes = {
   comic,
   vinyl,
 };
-const collections = { Originals: originals, 'New styles': additions, Themes: themes };
+const highlights = {
+  cover,
+  folio,
+  cinema,
+  corner,
+  arcade,
+  halo,
+  bloom,
+  dunes,
+  slice,
+  keepsake,
+  horizon,
+  inset,
+};
+const collections = {
+  Originals: originals,
+  'New styles': additions,
+  Themes: themes,
+  Highlights: highlights,
+};
 export const collectionNames = Object.keys(collections) as (keyof typeof collections)[];
-export const styleRegistry = { ...originals, ...additions, ...themes };
+export const styleRegistry = { ...originals, ...additions, ...themes, ...highlights };
 export type StyleId = keyof typeof styleRegistry;
 export function collectionFor(id: StyleId) {
   return collectionNames.find((name) => id in collections[name])!;

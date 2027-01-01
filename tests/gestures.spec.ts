@@ -26,6 +26,38 @@ async function prepare(page: Page) {
   return image;
 }
 
+test('starring a highlight keeps tray order, follows the layout and supports undo', async ({
+  page,
+}) => {
+  await prepare(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const feature = page.locator('.crop-drag-surface').first();
+  await button('Highlights').click();
+  await button('Cover').click();
+  await expect(button('Highlight first.png, photo 1')).toHaveAttribute('aria-pressed', 'true');
+  await button('Highlight third.png, photo 3').click();
+  await expect(feature).toHaveAccessibleName('Reframe third.png, photo 3');
+  await expect(page.locator('.photo-select').first()).toHaveAccessibleName(
+    'Edit first.png, photo 01',
+  );
+  await button('Undo').click();
+  await expect(feature).toHaveAccessibleName('Reframe first.png, photo 1');
+  await button('Redo').click();
+  await button('Halo').click();
+  await expect(feature).toHaveAccessibleName('Reframe third.png, photo 3');
+  await button('Originals').click();
+  await button('Grid').click();
+  await expect(feature).toHaveAccessibleName('Reframe first.png, photo 1');
+  await expect(page.locator('.highlight-photo')).toHaveCount(0);
+  await button('Highlights').click();
+  await button('Folio').click();
+  await expect(button('Highlight third.png, photo 3')).toHaveAttribute('aria-pressed', 'true');
+  await button('Remove third.png').click();
+  await expect(button('Highlight first.png, photo 1')).toHaveAttribute('aria-pressed', 'true');
+  await button('Undo').click();
+  await expect(feature).toHaveAccessibleName('Reframe third.png, photo 3');
+});
+
 test('interlocking frames select the visible photo and undo restores its collection', async ({
   page,
 }) => {

@@ -17,10 +17,11 @@ Open http://127.0.0.1:5173. The install hook prepares the self-hosted HEIC decod
 
 - Select or drag in JPEG, PNG, WebP, and HEIC/HEIF photos.
 - Automatic scrapbook layouts account for image proportions. Remix changes the seeded arrangement.
-- Browse 36 collage styles in three collections.
+- Browse 48 collage styles in four collections.
   - **Originals** includes Scrapbook, Instant, Grid, Magazine, Filmstrip, Mosaic, Arches, Bubbles, Stamps, Spotlight, Masonry, and Photo Line.
   - **New styles** includes Honeycomb, Hearts, Orbit, Bento, Slant, Waves, Petals, Diamonds, Gallery, Journal, Tickets, and Quilt.
   - **Themes** includes Birthday, Garden, Seaside, Sakura, Autumn, Snowfall, Midnight, Art Deco, Neon, Air Mail, Comic, and Vinyl.
+  - **Highlights** includes Cover, Folio, Cinema, Corner, Arcade, Halo, Bloom, Dunes, Slice, Keepsake, Horizon, and Inset. The first photo starts in the largest frame. Star any thumbnail to feature it across all 12 layouts without reordering the tray.
 - Change paper color, canvas shape, spacing, and style-specific decorations.
 - Select a thumbnail to adjust fit/fill and horizontal or vertical crop focus.
 - Drag thumbnails to reorder, or use the grip on touch screens. Keyboard-accessible arrow buttons remain available.

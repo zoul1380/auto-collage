@@ -25,6 +25,7 @@ export interface Crop {
 }
 export interface Editor {
   ids: string[];
+  highlightId?: string;
   settings: Settings;
   crops: Record<string, Crop>;
 }

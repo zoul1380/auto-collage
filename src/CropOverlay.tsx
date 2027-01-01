@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react';
-import { frameMetrics, panCrop, placements } from './collage';
+import { frameMetrics, framePhotos, panCrop, placements } from './collage';
 import type { Crop, Editor, Photo } from './collage';
 import { getStyle } from './styles/registry';
 interface Props {
@@ -24,7 +24,7 @@ interface Gesture {
   result: Editor | null;
 }
 export default function CropOverlay({
-  photos,
+  photos: ordered,
   editor,
   selected,
   disabled,
@@ -34,6 +34,7 @@ export default function CropOverlay({
 }: Props) {
   const gesture = useRef<Gesture | null>(null);
   const clipId = useId();
+  const photos = framePhotos(ordered, editor);
   // Neighboring frames can interlock, so only the visible part of a photo should catch a drag.
   const outline = getStyle(editor.settings.layout).shape?.path(1, 1);
   const tiles = placements(
@@ -79,7 +80,7 @@ export default function CropOverlay({
             <button
               className="crop-drag-surface"
               disabled={disabled}
-              aria-label={`Reframe ${photo.name}, photo ${index + 1}`}
+              aria-label={`Reframe ${photo.name}, photo ${editor.ids.indexOf(photo.id) + 1}`}
               aria-describedby="canvas-gesture-hint"
               aria-pressed={selected === photo.id}
               style={{
