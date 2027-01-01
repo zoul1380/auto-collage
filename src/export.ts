@@ -5,7 +5,7 @@ import type { ExportJob } from './export.worker';
 export async function exportCollage(
   photos: Photo[],
   editor: Editor,
-  images: Map<string, HTMLImageElement>,
+  images: Map<string, HTMLImageElement | HTMLVideoElement>,
   edge: number,
   format: string,
 ): Promise<Blob> {
@@ -29,7 +29,7 @@ export async function exportCollage(
         const timeout = setTimeout(() => {
           worker.terminate();
           reject(new Error('Export timed out. Try 2048 px.'));
-        }, 45000);
+        }, 120000);
         const finish = () => {
           clearTimeout(timeout);
           worker.terminate();

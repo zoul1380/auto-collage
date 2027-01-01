@@ -1,4 +1,5 @@
 import type { Settings, Crop, Editor, Photo, Layout } from './model';
+import { loopSeconds } from './styles/animations';
 import { collectionFor, getStyle } from './styles/registry';
 export type { Settings, Crop, Editor, Photo, Layout, Tile } from './model';
 export { random } from './styles/shared';
@@ -77,12 +78,15 @@ export function render(
   editor: Editor,
   images: Map<string, CanvasImageSource>,
   edge: number,
+  seconds?: number,
 ) {
   const photos = framePhotos(ordered, editor);
   const { settings } = editor,
     style = getStyle(settings.layout);
-  canvas.width = Math.round(settings.ratio >= 1 ? edge : edge * settings.ratio);
-  canvas.height = Math.round(settings.ratio >= 1 ? edge / settings.ratio : edge);
+  const width = Math.round(settings.ratio >= 1 ? edge : edge * settings.ratio);
+  const height = Math.round(settings.ratio >= 1 ? edge / settings.ratio : edge);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas rendering is unavailable.');
   const W = canvas.width,
@@ -107,7 +111,15 @@ export function render(
     const frame = { width: w, height: h, edge, index, settings, metrics };
     ctx.save();
     ctx.translate((tile.x + tile.w / 2) * W, (tile.y + tile.h / 2) * H);
-    ctx.rotate(tile.angle);
+    const time = ((seconds ?? 0) / loopSeconds) * 2 * Math.PI;
+    const motion =
+      seconds === undefined ? undefined : style.motion?.(time - index * 0.65, time, index);
+    if (motion) {
+      ctx.globalAlpha = motion.opacity ?? 1;
+      ctx.translate(w * (motion.x ?? 0), h * (motion.y ?? 0));
+      ctx.scale((motion.scale ?? 1) * (motion.width ?? 1), motion.scale ?? 1);
+    }
+    ctx.rotate(tile.angle + (motion?.angle ?? 0));
     ctx.save();
     style.drawFrame(ctx, frame);
     ctx.restore();
@@ -123,6 +135,10 @@ export function render(
       ctx.beginPath();
       ctx.rect(-metrics.width / 2, -metrics.height / 2, metrics.width, metrics.height);
       ctx.clip();
+    }
+    if (motion?.zoom) {
+      ctx.translate(metrics.width * (motion.pan ?? 0), 0);
+      ctx.scale(motion.zoom, motion.zoom);
     }
     ctx.drawImage(
       image,

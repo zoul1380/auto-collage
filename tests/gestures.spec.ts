@@ -26,6 +26,23 @@ async function prepare(page: Page) {
   return image;
 }
 
+test('animated previews hide the stationary selection outline during playback', async ({
+  page,
+}) => {
+  await prepare(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Animated').click();
+  await button('Drift').click();
+  const frame = button('Reframe first.png, photo 1');
+  await frame.click();
+  await expect(frame).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.frame-selected')).toHaveCount(0);
+  await button('Pause preview').click();
+  await expect(page.locator('.frame-selected')).toHaveCount(1);
+  await button('Play preview').click();
+  await expect(page.locator('.frame-selected')).toHaveCount(0);
+});
+
 test('custom paper previews, cancels and applies as one undo step', async ({ page }) => {
   await prepare(page);
   const button = (name: string) => page.getByRole('button', { name, exact: true });

@@ -1,3 +1,5 @@
+import { animations } from './animations';
+import type { CollageStyle } from './types';
 import { scrapbook } from './scrapbook';
 import { instant } from './instant';
 import { grid } from './grid';
@@ -88,9 +90,16 @@ const collections = {
   'New styles': additions,
   Themes: themes,
   Highlights: highlights,
+  Animated: animations,
 };
 export const collectionNames = Object.keys(collections) as (keyof typeof collections)[];
-export const styleRegistry = { ...originals, ...additions, ...themes, ...highlights };
+export const styleRegistry = {
+  ...originals,
+  ...additions,
+  ...themes,
+  ...highlights,
+  ...animations,
+};
 export type StyleId = keyof typeof styleRegistry;
 export function collectionFor(id: StyleId) {
   return collectionNames.find((name) => id in collections[name])!;
@@ -100,6 +109,6 @@ export const collageStyles = (Object.keys(styleRegistry) as StyleId[]).map((id) 
   collection: collectionFor(id),
   ...styleRegistry[id],
 }));
-export function getStyle(id: StyleId) {
+export function getStyle(id: StyleId): CollageStyle {
   return styleRegistry[id];
 }

@@ -6,6 +6,7 @@ interface Props {
   photos: Photo[];
   editor: Editor;
   selected: string | null;
+  showOutline: boolean;
   disabled: boolean;
   onSelect: (id: string) => void;
   onPreview: (editor: Editor | null) => void;
@@ -27,6 +28,7 @@ export default function CropOverlay({
   photos: ordered,
   editor,
   selected,
+  showOutline,
   disabled,
   onSelect,
   onPreview,
@@ -59,6 +61,7 @@ export default function CropOverlay({
       )}
       {photos.map((photo, index) => {
         const tile = tiles[index];
+        const outlined = showOutline && selected === photo.id;
         const metrics = frameMetrics(
           tile.w * editor.settings.ratio,
           tile.h,
@@ -68,7 +71,7 @@ export default function CropOverlay({
         return (
           <div
             key={photo.id}
-            className={`frame-hit-area ${selected === photo.id ? 'frame-selected' : ''}`}
+            className={`frame-hit-area ${outlined ? 'frame-selected' : ''}`}
             style={{
               left: `${tile.x * 100}%`,
               top: `${tile.y * 100}%`,
@@ -189,7 +192,7 @@ export default function CropOverlay({
                   onCommit({ ...editor, crops: { ...editor.crops, [photo.id]: next } });
               }}
             />
-            {outline && selected === photo.id && (
+            {outline && outlined && (
               <svg
                 className="frame-outline"
                 viewBox="-.5 -.5 1 1"

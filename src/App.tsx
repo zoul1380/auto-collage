@@ -18,6 +18,7 @@ import {
 import { defaults, highlightedPhoto, render, reorderPhotos } from './collage';
 import type { Editor, Photo, Settings } from './collage';
 import { historyReducer } from './history';
+import { exportVideo, videoFormats } from './video';
 import { importPhoto } from './import';
 import { exportCollage } from './export';
 import { LIMITS } from './limits';
@@ -40,14 +41,19 @@ export default function App() {
   const activeStyle = getStyle(editor.settings.layout);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const photoRef = useRef<Photo[]>([]);
-  const images = useRef(new Map<string, HTMLImageElement>());
+  const images = useRef(new Map<string, HTMLImageElement | HTMLVideoElement>());
   const [busy, setBusy] = useState(false),
     [exporting, setExporting] = useState(false);
   const [status, setStatus] = useState(''),
     [errors, setErrors] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [format, setFormat] = useState('image/png'),
-    [edge, setEdge] = useState(2048);
+    [edge, setEdge] = useState(2048),
+    [videoEdge, setVideoEdge] = useState(1080);
+  const recording = format.startsWith('video/');
+  const [paused, setPaused] = useState(
+    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const [dragging, setDragging] = useState(false);
   const [renderError, setRenderError] = useState('');
   const input = useRef<HTMLInputElement>(null),
@@ -73,19 +79,50 @@ export default function App() {
     [],
   );
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const scenePhotos = editor.ids
-        .map((id) => photos.find((p) => p.id === id))
-        .filter((p): p is Photo => !!p);
+    const scenePhotos = editor.ids
+      .map((id) => photos.find((p) => p.id === id))
+      .filter((p): p is Photo => !!p);
+    const clips = scenePhotos
+      .map((p) => images.current.get(p.id))
+      .filter((source) => source instanceof HTMLVideoElement);
+    const moving =
+      !paused &&
+      !draft &&
+      !exporting &&
+      scenePhotos.length > 0 &&
+      (!!activeStyle.motion || clips.length > 0);
+    if (moving) {
+      clips.forEach((clip) => void clip.play().catch(() => setPaused(true)));
+    }
+    const start = performance.now();
+    let last = -Infinity;
+    let frame = requestAnimationFrame(function draw(now) {
+      if (now - last < 1000 / 30) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      last = now;
       try {
-        if (canvas.current) render(canvas.current, scenePhotos, editor, images.current, 1100);
+        if (canvas.current)
+          render(
+            canvas.current,
+            scenePhotos,
+            editor,
+            images.current,
+            1100,
+            moving ? (now - start) / 1000 : undefined,
+          );
+        if (moving) frame = requestAnimationFrame(draw);
         setRenderError('');
       } catch {
         setRenderError('The preview could not render. Try removing a large photo.');
       }
     });
-    return () => cancelAnimationFrame(frame);
-  }, [editor, photos]);
+    return () => {
+      cancelAnimationFrame(frame);
+      clips.forEach((clip) => clip.pause());
+    };
+  }, [editor, photos, paused, draft, exporting, activeStyle]);
 
   async function addFiles(files: File[]) {
     if (controller.current || busy || exporting || !files.length) return;
@@ -153,13 +190,21 @@ export default function App() {
     setExporting(true);
     setErrors([]);
     try {
-      const blob = await exportCollage(ordered, editor, images.current, edge, format);
+      const blob = recording
+        ? await exportVideo(ordered, editor, images.current, videoEdge, format)
+        : await exportCollage(
+            ordered,
+            editor,
+            images.current,
+            format === 'image/webp' ? Math.min(edge, 16383) : edge,
+            format,
+          );
       if (blob.type !== format)
         throw new Error('Your browser does not support the selected export format. Try PNG.');
       const url = URL.createObjectURL(blob),
         a = document.createElement('a');
       a.href = url;
-      a.download = `gather-collage.${format === 'image/png' ? 'png' : 'jpg'}`;
+      a.download = `gather-collage.${format === 'image/jpeg' ? 'jpg' : format.split('/')[1]}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       setStatus('Your collage is ready. Downloaded with a little love.');
@@ -211,7 +256,7 @@ export default function App() {
         <input
           ref={input}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+          accept="video/*,.mp4,.webm,.mov,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
           multiple
           className="visually-hidden"
           aria-label="Choose photos"
@@ -256,9 +301,9 @@ export default function App() {
               </span>
               <strong>{busy ? 'Gathering your photos…' : 'Drop some memories here'}</strong>
               <span>
-                or <u>browse your photos</u>
+                or <u>browse photos & videos</u>
               </span>
-              <small>JPG, PNG, WebP & HEIC · up to 20 MB each</small>
+              <small>Photos up to 20 MB · Videos up to 100 MB</small>
             </button>
             {busy && (
               <button className="text-button cancel" onClick={() => controller.current?.abort()}>
@@ -407,6 +452,7 @@ export default function App() {
                     photos={ordered}
                     editor={editor}
                     selected={selected}
+                    showOutline={!activeStyle.motion || paused || !!draft}
                     disabled={busy || exporting}
                     onSelect={setSelected}
                     onPreview={setDraft}
@@ -547,19 +593,53 @@ export default function App() {
                 layout={editor.settings.layout}
                 onChange={(layout) => update({ layout })}
               />
+              {!!ordered.length &&
+                (activeStyle.motion || ordered.some((photo) => photo.poster)) && (
+                  <button
+                    className="text-button"
+                    disabled={exporting}
+                    onClick={() => setPaused(!paused)}
+                  >
+                    {paused ? 'Play preview' : 'Pause preview'}
+                  </button>
+                )}
               <div className="export-options">
                 <label htmlFor="format">
                   File type
                   <select id="format" value={format} onChange={(e) => setFormat(e.target.value)}>
                     <option value="image/png">PNG</option>
                     <option value="image/jpeg">JPEG</option>
+                    <option value="image/webp">WebP</option>
+                    {videoFormats.map((type) => (
+                      <option key={type} value={type}>
+                        {type === 'video/webm' ? 'WebM' : 'MP4'}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label htmlFor="size">
                   Long edge
-                  <select id="size" value={edge} onChange={(e) => setEdge(Number(e.target.value))}>
-                    <option value={2048}>2048 px</option>
-                    <option value={4096}>4096 px</option>
+                  <select
+                    id="size"
+                    value={recording ? videoEdge : edge}
+                    onChange={(e) => (recording ? setVideoEdge : setEdge)(Number(e.target.value))}
+                  >
+                    {recording ? (
+                      <>
+                        <option value={720}>720 px</option>
+                        <option value={1080}>1080 px</option>
+                        <option value={1920}>1920 px</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value={2048}>2048 px</option>
+                        <option value={4096}>4096 px</option>
+                        <option value={8192}>8K · 8192 px</option>
+                        <option value={16384}>
+                          16K · {format === 'image/webp' ? 16383 : 16384} px
+                        </option>
+                      </>
+                    )}
                   </select>
                 </label>
               </div>
@@ -575,7 +655,15 @@ export default function App() {
                 )}{' '}
                 {exporting ? 'Making your collage…' : 'Download collage'}
               </button>
-              <p className="download-note">Full resolution. Zero watermarks. All yours.</p>
+              <p className="download-note">
+                {recording
+                  ? '6 seconds · Silent video'
+                  : activeStyle.motion || ordered.some((photo) => photo.poster)
+                    ? videoFormats.length
+                      ? 'Still image · Choose a video format for motion'
+                      : 'This browser only supports still exports'
+                    : 'Full resolution. Zero watermarks. All yours.'}
+              </p>
             </div>
           </aside>
         </div>

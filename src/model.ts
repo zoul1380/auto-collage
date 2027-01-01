@@ -14,6 +14,7 @@ export interface Photo {
   id: string;
   name: string;
   url: string;
+  poster?: string;
   width: number;
   height: number;
 }

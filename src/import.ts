@@ -1,4 +1,5 @@
 import type { Photo } from './collage';
+import { loadVideo } from './video';
 import { LIMITS } from './limits';
 export async function isHeic(file: File) {
   const bytes = new Uint8Array(await file.slice(0, 128).arrayBuffer());
@@ -72,7 +73,44 @@ export function loadImage(url: string): Promise<HTMLImageElement> {
 export async function importPhoto(
   file: File,
   signal: AbortSignal,
-): Promise<{ photo: Photo; image: HTMLImageElement }> {
+): Promise<{ photo: Photo; image: HTMLImageElement | HTMLVideoElement }> {
+  if (file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(file.name)) {
+    if (file.size > 100 * 1024 * 1024) throw new Error('Maximum video size is 100 MB.');
+    const url = URL.createObjectURL(file);
+    try {
+      const image = await loadVideo(url, signal);
+      const { videoWidth: width, videoHeight: height } = image;
+      if (!width || !height || width * height > LIMITS.imagePixels)
+        throw new Error('Invalid video dimensions or over 60 megapixels.');
+      const thumbnail = document.createElement('canvas');
+      thumbnail.width = 180;
+      thumbnail.height = 180;
+      const ctx = thumbnail.getContext('2d');
+      if (!ctx) throw new Error('Video preview unavailable.');
+      const scale = 180 / Math.min(width, height);
+      ctx.drawImage(
+        image,
+        (180 - width * scale) / 2,
+        (180 - height * scale) / 2,
+        width * scale,
+        height * scale,
+      );
+      return {
+        image,
+        photo: {
+          id: crypto.randomUUID(),
+          name: file.name,
+          url,
+          width,
+          height,
+          poster: thumbnail.toDataURL('image/jpeg'),
+        },
+      };
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      throw error;
+    }
+  }
   if (file.size > LIMITS.fileBytes) throw new Error('Maximum file size is 20 MB.');
   if (!file.size) throw new Error('This file is empty.');
   const heic = await isHeic(file);

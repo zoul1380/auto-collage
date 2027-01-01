@@ -57,7 +57,8 @@ export default function PhotoTray({
                 if (event.key === 'Escape') cancel();
               }}
             >
-              <img src={photo.url} alt={photo.name} draggable={false} />
+              {photo.poster && <span className="video-badge">Video</span>}
+              <img src={photo.poster ?? photo.url} alt={photo.name} draggable={false} />
               <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             </button>
             {highlightId && (
@@ -137,7 +138,7 @@ export default function PhotoTray({
               transform: `translate3d(${lifted.x}px, ${lifted.y}px, 0) rotate(3deg) scale(1.04)`,
             }}
           >
-            <img src={lifted.photo.url} alt="" draggable={false} />
+            <img src={lifted.photo.poster ?? lifted.photo.url} alt="" draggable={false} />
             <span>
               <GripVertical size={12} /> Moving photo
             </span>

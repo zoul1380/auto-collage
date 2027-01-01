@@ -714,6 +714,13 @@ fieldset {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
 }
+.style-collections button:last-child {
+  grid-column: 1 / -1;
+}
+.photo-select > .video-badge {
+  left: auto;
+  right: 4px;
+}
 .style-collections button {
   color: var(--muted);
   background: transparent;

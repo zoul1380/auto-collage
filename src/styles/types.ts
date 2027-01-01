@@ -36,6 +36,20 @@ export interface FrameShape {
 }
 /** Styles own composition and decoration. Shared rendering owns images, clipping, and exports. */
 export interface CollageStyle {
+  motion?: (
+    phase: number,
+    time: number,
+    index: number,
+  ) => {
+    x?: number;
+    y?: number;
+    angle?: number;
+    opacity?: number;
+    scale?: number;
+    width?: number;
+    zoom?: number;
+    pan?: number;
+  };
   shape?: FrameShape;
   canRemix: boolean;
   name: string;
